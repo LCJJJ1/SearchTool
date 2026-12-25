@@ -2,9 +2,6 @@ import { render } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
 import { ExplanationCard } from '@/components/ExplanationCard';
 import type { ExplainResponse } from '@/shared/types';
-import {Browser} from "@wxt-dev/browser";
-import request = Browser.permissions.request;
-import windows = Browser.windows;
 
 interface  PanelProps {
     term: string;
@@ -36,7 +33,7 @@ function  Panel({term, request, onClose}: PanelProps) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent)=> {if(e.key === 'Escape') onClose();};
         window.addEventListener(('keydown'),onKey);
-        return () => windows.removeEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
 
     return (
