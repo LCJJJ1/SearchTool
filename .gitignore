@@ -31,14 +31,15 @@ Desktop.ini
 *.swo
 *~
 
-# ---------- Node / WXT（extension/）----------
+# ---------- Node / WXT ----------
 node_modules/
 .pnpm-store/
-extension/.wxt/
-extension/.output/
-extension/dist/
-extension/stats.html
-extension/*.zip
+# 不限定层级：万一在错误目录执行了 wxt，产物也不会被提交
+.wxt/
+.output/
+dist/
+stats.html
+*.zip
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -71,6 +72,9 @@ tmp/
 
 # ---------- 部署 ----------
 deploy/.env
+
+# ---------- 本地助手 / 工作区记忆 ----------
+.workbuddy/
 
 # ---------- 本地测试产物 ----------
 scripts/.tmp/
