@@ -1,0 +1,21 @@
+term,definition_zh,definition_en,domains,example,related
+attention mechanism,注意力机制,一种让模型在处理序列时动态聚焦于相关位置的技术,机器学习|深度学习,"In this paper, we propose a novel attention mechanism.",self-attention|Transformer
+self-attention,自注意力,序列中每个位置与所有位置计算注意力权重以捕捉内部依赖关系,机器学习|深度学习,Self-attention is the core of Transformer.,Transformer|attention
+ablation study,消融实验,通过移除模型组件来验证各部分贡献的实验方法,机器学习|研究方法,Ablation study shows each module's contribution.,baseline|component
+SOTA,当前最优,State of the Art，指某任务上目前最好的性能结果,机器学习|通用,Our method achieves SOTA performance on the benchmark.,benchmark|baseline
+fine-tuning,微调,在预训练模型基础上用特定数据继续训练以适应下游任务,机器学习|深度学习,We fine-tune the model on medical data.,pre-training|transfer learning
+pre-training,预训练,在大规模通用数据上训练模型以学习通用表示,机器学习|深度学习,Pre-training is expensive but effective.,fine-tuning|foundation model
+latent space,潜在空间,模型内部表示学习到的隐式特征空间,机器学习|深度学习,The encoder maps input into a latent space.,embedding|encoder
+P-value,P值,假设检验中在原假设成立时观测到当前或更极端结果的概率,统计学|研究方法,A P-value below 0.05 is considered significant.,null hypothesis|significance
+confidence interval,置信区间,以一定置信水平包含总体真实参数的区间估计,统计学,We report the 95% confidence interval.,P-value|estimate
+embedding,嵌入,将离散对象映射为连续稠密向量的表示方法,机器学习|深度学习,Word embeddings capture semantic similarity.,vector|representation
+gradient descent,梯度下降,沿损失函数梯度反方向迭代更新参数的优化方法,机器学习|优化,We train the model with stochastic gradient descent.,optimizer|learning rate
+backpropagation,反向传播,利用链式法则从输出层向输入层逐层计算梯度的算法,机器学习|深度学习,Backpropagation computes gradients efficiently.,gradient descent|chain rule
+overfitting,过拟合,模型在训练集表现好但在测试集泛化差的现象,机器学习,Regularization helps prevent overfitting.,regularization|generalization
+regularization,正则化,通过约束模型复杂度来防止过拟合的技术,机器学习,L2 regularization penalizes large weights.,overfitting|dropout
+transformer,Transformer,基于自注意力机制的序列建模架构,机器学习|深度学习,The Transformer replaces recurrence with attention.,self-attention|attention mechanism
+benchmark,基准,用于评估和比较模型性能的标准数据集或任务,机器学习|通用,We evaluate on three standard benchmarks.,SOTA|evaluation
+ground truth,真实标签,数据集中人工标注的正确答案,机器学习|数据,The model is trained against ground truth labels.,label|annotation
+hyperparameter,超参数,训练前需人为设定的参数（如学习率、批大小）,机器学习,Hyperparameter tuning is crucial.,learning rate|batch size
+loss function,损失函数,衡量模型预测与真实值差距的优化目标,机器学习,Cross-entropy is a common loss function.,optimization|gradient
+inference,推理,使用训练好的模型对新数据进行预测的过程,机器学习|部署,Inference latency matters in production.,training|deployment
