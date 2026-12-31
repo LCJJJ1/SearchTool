@@ -8,11 +8,11 @@ export  function getValidSelection(): SelectionInfo | null {
     const selection = window.getSelection();
     if(!selection || selection.rangeCount === 0) return null;
 
-    const text = selection.toString().trim();
+    // 把换行等空白折叠为单个空格，跨行选中（如段落换行处）也能正常识别术语
+    const text = selection.toString().replace(/\s+/g, ' ').trim();
 
     //1.基础过滤
     if(text.length < 2 || text.length > 500) return null;
-    if(text.includes('\n') || text.includes('\r')) return  null;
 
     //2.忽略输入框或者编辑区域内的划词
     const range = selection.getRangeAt(0)

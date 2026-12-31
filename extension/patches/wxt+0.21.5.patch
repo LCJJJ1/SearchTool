@@ -1,0 +1,18 @@
+diff --git a/node_modules/wxt/dist/internal/builders/vite/index.mjs b/node_modules/wxt/dist/internal/builders/vite/index.mjs
+index b47d801..5df3c36 100644
+--- a/node_modules/wxt/dist/internal/builders/vite/index.mjs
++++ b/node_modules/wxt/dist/internal/builders/vite/index.mjs
+@@ -354,8 +354,12 @@ async function removeEmptyDirs(dir) {
+ 		}
+ 		if (stats.isDirectory()) await removeEmptyDirs(filePath);
+ 	}
++	// 防御性修复：仅当目录确实为空时才删除。
++	// 某些 Windows 环境下 rmdir 对非空目录也会成功，导致整个 outDir 被误删，
++	// 因此这里用 readdir 显式确认后再删除。
+ 	try {
+-		await rmdir(dir);
++		const remaining = await readdir(dir);
++		if (remaining.length === 0) await rmdir(dir);
+ 	} catch {}
+ }
+ function isRolldownVersion(version) {

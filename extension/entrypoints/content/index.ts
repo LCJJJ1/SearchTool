@@ -2,50 +2,38 @@
 import { getValidSelection } from './selector';
 import { showBubble, hideBubble, isBubbleTarget } from './bubble';
 import { mountPanel, unmountPanel, isPanelTarget } from './panel';
-import type { Message, ExplainResponse } from '@/shared/types';
+import { getSettings } from '@/shared/settings';
+import type { Message } from '@/shared/types';
 
 export default defineContentScript({
     matches: ['<all_urls>'],
     main() {
         let debounceTimer: number | null = null;
 
-        const requestExplain = (text: string): Promise<ExplainResponse> => {
-            return new Promise((resolve, reject) => {
-                const requestId = crypto.randomUUID();
-                const msg: Message = {
-                    type: 'EXPLAIN',
-                    requestId,
-                    payload: { text, target_lang: 'zh' },
-                };
-
-                // WXT browser.runtime.sendMessage 支持 Promise
-                browser.runtime.sendMessage(msg).then((resp: any) => {
-                    if (resp?.type === 'EXPLAIN_RESULT') resolve(resp.payload);
-                    else if (resp?.type === 'EXPLAIN_ERROR') reject(new Error(resp.error));
-                    else reject(new Error('未知响应'));
-                }).catch(reject);
-            });
-        };
+        // 监听 background 推来的流式消息，转发给当前面板
+        browser.runtime.onMessage.addListener((msg: Message) => {
+            if (msg.type.startsWith('EXPLAIN_')) {
+                // 由 panel 内部通过事件总线接收
+                window.dispatchEvent(new CustomEvent('searchertool:msg', { detail: msg }));
+            }
+        });
 
         document.addEventListener('mouseup', (e) => {
             if (e.button !== 0) return;
             if (isBubbleTarget(e.target) || isPanelTarget(e.target)) return;
 
             if (debounceTimer) clearTimeout(debounceTimer);
-            debounceTimer = window.setTimeout(() => {
+            debounceTimer = window.setTimeout(async () => {
                 const info = getValidSelection();
-                if (info) {
-                    showBubble(info.rect, () => {
-                        hideBubble();
-                        mountPanel({
-                            rect: info.rect,
-                            term: info.text,
-                            request: () => requestExplain(info.text),
-                        });
-                    });
-                } else {
+                if (!info) {
                     hideBubble();
+                    return;
                 }
+                const settings = await getSettings();
+                showBubble(info.rect, settings.bubblePosition, () => {
+                    hideBubble();
+                    mountPanel({ rect: info.rect, term: info.text, settings });
+                });
             }, 150);
         });
 
@@ -57,9 +45,6 @@ export default defineContentScript({
 
         document.addEventListener('scroll', () => {
             hideBubble();
-            // 面板不立即关闭，用户可以滚动继续看
         }, { passive: true });
-
-        console.log('SearcherTool Content Script Loaded! (Panel ready)');
     },
 });

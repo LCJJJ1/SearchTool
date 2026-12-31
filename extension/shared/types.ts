@@ -4,6 +4,8 @@ export interface ExplainRequest {
     lang?: string;
     target_lang?: string;
     domain?: string;
+    provider?: string;
+    model?: string;
 }
 export interface ExplainData {
     term: string;
@@ -23,6 +25,9 @@ export interface ExplainResponse {
 
 /**content <-> background 消息协议*/
 export type Message =
-|{type:'EXPLAIN';payload: ExplainRequest; requestId :string}
+|{type:'EXPLAIN';requestId :string;payload: ExplainRequest}
+|{type:'EXPLAIN_META';requestId: string; payload: {source: string; cache: boolean} }
+|{type: 'EXPLAIN_DELTA'; requestId: string; payload: {content:string}}
 |{type:'EXPLAIN_RESULT';requestId: string;payload: ExplainResponse}
+|{type:'EXPLAIN_DONE'; requestId: string}
 |{type:'EXPLAIN_ERROR';requestId: string;error: string};
