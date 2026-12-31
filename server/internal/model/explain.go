@@ -6,11 +6,13 @@ type ExplainRequest struct {
 	Lang       string `json:"lang,omitempty"`
 	TargetLang string `json:"target_lang,omitempty"`
 	Domain     string `json:"domain,omitempty"`
+	Provider   string `json:"provider,omitempty"` // 厂商 id（deepseek/openai/...，空则 deepseek）
+	Model      string `json:"model,omitempty"`    // 覆盖默认模型
 }
 
 type ExplainData struct {
 	Term         string   `json:"term"`
-	DefinitionZh string   `json:"definition"`
+	DefinitionZh string   `json:"definition_zh"`
 	DefinitionEn string   `json:"definition_en"`
 	Domain       []string `json:"domain"`
 	Example      string   `json:"example,omitempty"`

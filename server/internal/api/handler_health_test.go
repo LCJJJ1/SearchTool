@@ -7,7 +7,7 @@ import (
 )
 
 func TestHealth(t *testing.T) {
-	r := NewRouter(100)
+	r := NewRouter(100, "*")
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
