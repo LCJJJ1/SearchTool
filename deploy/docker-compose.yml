@@ -1,0 +1,74 @@
+# docker-compose.yml —— 一键编排
+# 用法：在 deploy/ 目录下 `docker compose up -d`
+# 需要先在 deploy/.env 里填好 DEEPSEEK_API_KEY
+
+services:
+  # ---------- Go 后端 ----------
+  app:
+    build:
+      # 构建上下文是仓库根目录，因为 Dockerfile 里要 COPY server/ 和 server/data/
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: searchertool-server:latest
+    container_name: searchertool-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # 仅本机/内网访问；生产用 Caddy 反代可去掉映射
+    environment:
+      PORT: 8080
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-30}
+    volumes:
+      # 持久化 SQLite 术语库文件，容器重建不丢
+      - app-data:/app/data
+    # 运行镜像为 distroless（无 shell/curl/wget），无法用 CMD-SHELL 或 HTTP 探测做健康检查，
+    # 因此不配置 healthcheck，依赖 restart: unless-stopped 与 Caddy/监控层判断存活。
+    networks:
+      - searchertool
+
+  # ---------- Redis（可选缓存升级位） ----------
+  # Phase 5 的缓存是内存实现。多实例/持久化需求时再启用 Redis；
+  # 当前可以注释掉，不影响运行。
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: searchertool-redis
+  #   restart: unless-stopped
+  #   command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+  #   volumes:
+  #     - redis-data:/data
+  #   networks:
+  #     - searchertool
+
+  # ---------- Caddy（生产 HTTPS 反代，可选） ----------
+  # 有域名、要 HTTPS 时启用；本地开发可以不启动它，直接访问 :8080。
+  caddy:
+    image: caddy:2-alpine
+    container_name: searchertool-caddy
+    restart: unless-stopped
+    profiles: ["prod"]          # 默认不启动，`docker compose --profile prod up -d` 才启用
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      # 在 Caddyfile 里用 {env.DOMAIN} 引用
+      DOMAIN: ${DOMAIN}
+    depends_on:
+      - app
+    networks:
+      - searchertool
+
+volumes:
+  app-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  searchertool:
+    driver: bridge

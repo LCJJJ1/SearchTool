@@ -1,0 +1,20 @@
+# Caddyfile —— 自动 HTTPS 反向代理
+# 用域名自动申请 Let's Encrypt 证书（需 80/443 可达、域名已解析到本机）。
+
+{$DOMAIN} {
+	# 反代到 compose 网络里的 app 服务
+	reverse_proxy app:8080
+
+	# 安全头（可选）
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+	}
+
+	# 日志
+	log {
+		output stdout
+		format console
+	}
+}
